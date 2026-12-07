@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification Required</title>
+<link rel="icon" type="image/png" href="https://shrinkly.link/logo.png">
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    min-height: 100%;
+    width: 100%;
+}
+
+body {
+    min-height: 100vh;
+    background: #08090c;
+    color: #f5f5f5;
+    font-family: Inter, Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 20px 45px;
+}
+
+.ad-top {
+    width: 100%;
+    min-height: 90px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 35px;
+    overflow: hidden;
+}
+
+.ad-bottom {
+    width: 100%;
+    min-height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+    overflow: hidden;
+}
+
+.ad-top iframe,
+.ad-bottom iframe {
+    max-width: 100%;
+}
+
+.task-card {
+    width: 100%;
+    padding: 36px 30px;
+    border: 1px solid #292c3a;
+    border-radius: 14px;
+    background: #0d0e15;
+    text-align: center;
+}
+
+.shield {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(155, 92, 255, .12);
+    color: #a875ff;
+    font-size: 43px;
+}
+
+.shield.verified {
+    color: #5ee6a1;
+    background: rgba(94, 230, 161, .12);
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    letter-spacing: -.5px;
+}
+
+.subtitle {
+    margin: 0 auto;
+    max-width: 480px;
+    color: #969bad;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.divider {
+    height: 1px;
+    margin: 28px 0;
+    background: #292c3a;
+}
+
+.verification {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70px;
+    margin-bottom: 25px;
+}
+
+.continue-button,
+.task-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #9b5cff, #6c35ff);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s;
+}
+
+.continue-button {
+    width: auto;
+    min-width: 130px;
+    min-height: 40px;
+    margin: 0 auto;
+    padding: 0 22px;
+}
+
+.task-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+}
+
+.continue-button:disabled,
+.task-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.continue-button:not(:disabled):hover,
+.task-button:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+.status {
+    min-height: 20px;
+    margin-top: 14px;
+    color: #969bad;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.tasks {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.task-item {
+    position: relative;
+    padding: 18px;
+    overflow: hidden;
+    border: 1px solid #292c3a;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #131420, #0d0e15);
+    transition: border-color .2s, background .2s;
+}
+
+.task-item.completed-task {
+    border-color: rgba(94, 230, 161, .35);
+    background: linear-gradient(145deg, #102019, #0d0e15);
+}
+
+.task-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 16px;
+}
+
+.task-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(155, 92, 255, .3);
+    border-radius: 12px;
+    background: rgba(155, 92, 255, .12);
+    color: #b58aff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.task-item.completed-task .task-number {
+    border-color: rgba(94, 230, 161, .3);
+    background: rgba(94, 230, 161, .1);
+    color: #5ee6a1;
+}
+
+.task-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-name {
+    display: block;
+    margin-bottom: 5px;
+    color: #f5f5f5;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.task-description {
+    display: block;
+    color: #85899b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.task-state {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border: 1px solid #303242;
+    border-radius: 20px;
+    background: #191a25;
+    color: #a4a8b8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .4px;
+}
+
+.task-state.in-progress {
+    border-color: rgba(155, 92, 255, .35);
+    background: rgba(155, 92, 255, .12);
+    color: #c7a8ff;
+}
+
+.task-state.completed {
+    border-color: rgba(94, 230, 161, .25);
+    background: rgba(94, 230, 161, .1);
+    color: #5ee6a1;
+}
+
+.task-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid rgba(155, 92, 255, .3);
+    border-radius: 9px;
+    background: rgba(155, 92, 255, .1);
+    color: #c7a8ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.task-button:not(:disabled):hover {
+    border-color: #9b5cff;
+    background: rgba(155, 92, 255, .2);
+    transform: translateY(-1px);
+}
+
+.task-button:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.task-button.completed {
+    border-color: rgba(94, 230, 161, .25);
+    background: rgba(94, 230, 161, .1);
+    color: #5ee6a1;
+}
+
+.info-section {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid #292c3a;
+    border-radius: 12px;
+    background: #0d0e15;
+}
+
+.info-section h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: #f5f5f5;
+}
+
+.info-section p {
+    margin: 0;
+    color: #969bad;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.footer {
+    padding: 16px 0 0;
+    color: #666a78;
+    font-size: 11px;
+    text-align: center;
+}
+
+.adsterra-referral {
+    margin-top: 10px;
+    padding: 24px 20px;
+    border: 1px solid #292c3a;
+    border-radius: 12px;
+    background: #0d0e15;
+    text-align: left;
+}
+
+.adsterra-referral h2 {
+    margin: 0 0 12px;
+    color: #f5f5f5;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.adsterra-referral p {
+    margin: 0 0 16px;
+    color: #969bad;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.adsterra-referral ul {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+
+.adsterra-referral li {
+    color: #c5c8d5;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.adsterra-referral .referral-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #9b5cff, #6c35ff);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity .2s, transform .2s;
+}
+
+.adsterra-referral .referral-button:hover {
+    opacity: .9;
+    transform: translateY(-1px);
+}
+
+.adsterra-referral .referral-note {
+    margin: 14px 0 0;
+    color: #777c8e;
+    font-size: 11px;
+    text-align: center;
+}
+
+.final-continue {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+}
+
+.final-continue .continue-button {
+    margin: 0 auto;
+}
+
+.final-continue .status {
+    margin-bottom: 0;
+}
+
+#readyScreen {
+    width: 100%;
+    max-width: 440px;
+    margin: 30px auto;
+    padding: 34px 24px;
+    border: 1px solid #292c3a;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #131420, #0d0e15);
+    text-align: center;
+}
+
+#readyScreen h1 {
+    margin: 0 0 28px;
+    font-size: 25px;
+    letter-spacing: -.5px;
+}
+
+.countdown-sphere {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #9b5cff;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, #30204e, #11111b 72%);
+    box-shadow: 0 0 20px rgba(155, 92, 255, .2),
+                inset 0 0 18px rgba(155, 92, 255, .12);
+    color: #fff;
+    font-size: 38px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    transition: border-color .3s, box-shadow .3s;
+}
+
+.countdown-sphere.finished {
+    border-color: #5ee6a1;
+    box-shadow: 0 0 22px rgba(94, 230, 161, .2),
+                inset 0 0 18px rgba(94, 230, 161, .1);
+    color: #5ee6a1;
+}
+
+#readyMessage {
+    margin: 0 0 22px;
+    color: #969bad;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#getLinkButton {
+    display: block;
+    width: auto;
+    min-width: 110px;
+    min-height: 40px;
+    margin: 0 auto;
+    padding: 0 20px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #9b5cff, #6c35ff);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s, opacity .2s;
+}
+
+#getLinkButton:hover {
+    transform: translateY(-1px);
+}
+
+body.ready-mode .container > *:not(#readyScreen):not(#readyBanner):not(#adblockOverlay) {
+    display: none !important;
+}
+
+body.ready-mode .container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 14px;
+    flex-direction: column;
+    gap: 0;
+}
+
+#readyScreen.hidden {
+    display: none !important;
+}
+
+#readyBanner {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    margin: 0 auto 20px;
+    border: 0px;
+    border-radius: 0px;
+    overflow: hidden;
+}
+
+#readyBanner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0px;
+    object-fit: contain;
+}
+
+body.ready-mode #readyBanner {
+    flex-shrink: 0;
+}
+
+body.ready-mode #readyScreen {
+    margin: 0 auto;
+}
+
+/* ANTI-ADBLOCK OVERLAY */
+.adblock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 20, 35, 0.72);
+    backdrop-filter: blur(6px);
+}
+
+.adblock-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 24px;
+    border: 1px solid #e3e6ef;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #191927;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(25, 30, 55, 0.18);
+}
+
+.adblock-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.adblock-modal h2 {
+    margin: 0 0 10px;
+    font-size: 21px;
+    color: #191927;
+}
+
+.adblock-modal p {
+    margin: 0 0 22px;
+    color: #62697b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.adblock-retry {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #9b5cff, #6c35ff);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s;
+}
+
+.adblock-retry:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+    #readyBanner {
+        margin-bottom: 16px;
+    }
+
+    .container {
+        padding: 22px 14px 35px;
+    }
+
+    .ad-top {
+        margin-bottom: 25px;
+    }
+
+    .task-card {
+        padding: 30px 18px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+
+    .ad-bottom {
+        margin-top: 25px;
+    }
+
+    .task-item {
+        padding: 14px;
+    }
+
+    .task-header {
+        gap: 10px;
+    }
+
+    .task-number {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+    }
+
+    .task-state {
+        padding: 5px 7px;
+        font-size: 8px;
+    }
+
+    .info-section {
+        padding: 17px;
+    }
+
+    .adsterra-referral {
+        padding: 20px 17px;
+    }
+
+    .adsterra-referral h2 {
+        font-size: 18px;
+    }
+
+    #readyScreen {
+        padding: 30px 20px;
+    }
+
+    #readyScreen h1 {
+        font-size: 23px;
+    }
+
+    .countdown-sphere {
+        width: 100px;
+        height: 100px;
+        font-size: 34px;
+    }
+}
+
+/* LIGHT THEME */
+body {
+    background: #f5f7fb;
+    color: #171725;
+}
+
+.task-card,
+.info-section,
+.adsterra-referral {
+    background: #ffffff;
+    border-color: #e3e6ef;
+    box-shadow: 0 8px 28px rgba(25, 30, 55, 0.045);
+}
+
+.subtitle,
+.info-section p,
+.adsterra-referral p {
+    color: #62697b;
+}
+
+.divider {
+    background: #e7e9f0;
+}
+
+.shield {
+    background: #f0e8ff;
+    color: #7538e8;
+}
+
+.shield.verified {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.task-item {
+    background: #fafaff;
+    border-color: #e3e4ef;
+}
+
+.task-item.completed-task {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.task-name,
+.info-section h2,
+.adsterra-referral h2 {
+    color: #191927;
+}
+
+.task-description {
+    color: #697184;
+}
+
+.task-number {
+    background: #f0e8ff;
+    border-color: #ddcaff;
+    color: #7538e8;
+}
+
+.task-item.completed-task .task-number {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.task-state {
+    background: #f1f3f8;
+    border-color: #e0e3ec;
+    color: #62697b;
+}
+
+.task-state.in-progress {
+    background: #f0e8ff;
+    border-color: #ddcaff;
+    color: #7538e8;
+}
+
+.task-state.completed {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.task-button {
+    background: #f3edff;
+    border-color: #dfd0ff;
+    color: #7138d8;
+}
+
+.task-button:not(:disabled):hover {
+    background: #e9ddff;
+    border-color: #b99aff;
+}
+
+.task-button.completed {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.status {
+    color: #687085;
+}
+
+.footer {
+    color: #7b8191;
+}
+
+.adsterra-referral li {
+    color: #444b5d;
+}
+
+.adsterra-referral .referral-note {
+    color: #73798b;
+}
+
+#readyScreen {
+    background: #ffffff;
+    border-color: #e3e6ef;
+    box-shadow: 0 12px 35px rgba(25, 30, 55, 0.07);
+}
+
+#readyScreen h1 {
+    color: #191927;
+}
+
+#readyMessage {
+    color: #62697b;
+}
+
+.countdown-sphere {
+    background: radial-gradient(circle at 35% 25%, #f0e8ff, #ffffff 75%);
+    color: #7138d8;
+    box-shadow: 0 0 20px rgba(155, 92, 255, 0.12),
+        inset 0 0 18px rgba(155, 92, 255, 0.06);
+}
+
+.countdown-sphere.finished {
+    color: #15803d;
+    background: radial-gradient(circle at 35% 25%, #dcfce7, #ffffff 75%);
+    box-shadow: 0 0 22px rgba(34, 197, 94, 0.12);
+}
+
+.ad-top,
+.ad-bottom {
+    color: #62697b;
+}
+
+/* Keep Turnstile compatible with the light page */
+.cf-turnstile {
+    color-scheme: light;
+}
+</style>
+</head>
+<body>
+    <main class="container">
+        <!-- POPUNDER AD (Disabled First) -->
+        <script>
+            let adScriptBlocked = false;
+            let popunderEnabled = false;
+            function enablePopunder() {
+                if (popunderEnabled) return;
+                popunderEnabled = true;
+                const script = document.createElement("script");
+                script.src = "https://abscloud.org/1/88bb7192352ea31f82931da87e332be0";
+                script.setAttribute("data-cfasync", "false");
+                script.onerror = function() {
+                    adScriptBlocked = true;
+                    showAdblockWarning();
+                };
+                document.body.appendChild(script);
+            }
+        </script>
+
+        <!-- TOP BANNER AD -->
+        <div class="ad-top">
+            <script>
+                atOptions = {
+                    'key' : '7cde1ea11c968cbd604a8faee7dbe115',
+                    'format' : 'iframe',
+                    'height' : 90,
+                    'width' : 728,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://bauval.org/22/7cde1ea11c968cbd604a8faee7dbe115" onerror="adScriptBlocked = true"></script>
+        </div>
+
+        <section class="task-card" id="verificationScreen">
+            <div class="shield" id="shieldIcon" aria-hidden="true">ⓘ</div>
+            <h1 id="verificationTitle">Verification Required</h1>
+            <p class="subtitle">
+                Please complete the verification below to continue.
+            </p>
+
+            <div class="divider"></div>
+            <div class="verification">
+                <div class="cf-turnstile"
+                     data-sitekey="0x4AAAAAAE8n06rCaXMDuxKD"
+                     data-theme="light"
+                     data-callback="onVerificationSuccess"
+                     data-expired-callback="onVerificationExpired"
+                     data-error-callback="onVerificationError"></div>
+            </div>
+
+            <button type="button" class="continue-button" id="verifyContinueButton" disabled>
+                Continue
+            </button>
+
+            <div class="status" id="verificationStatus" aria-live="polite"></div>
+        </section>
+
+        <section class="task-card hidden" id="tasksScreen">
+            <h1>Complete Tasks</h1>
+            <p class="subtitle">
+                Complete both tasks below to continue.
+            </p>
+            <div class="divider"></div>
+            <div class="tasks">
+                <div class="task-item" id="taskItem0">
+                    <div class="task-header">
+                        <div class="task-number">01</div>
+                        <div class="task-details">
+                            <span class="task-name">First Step</span>
+                            <span class="task-description">Visit page for 10 seconds</span>
+                        </div>
+                        <span class="task-state" id="state0">PENDING</span>
+                    </div>
+
+                    <button class="task-button" type="button" data-task="0">
+                        ▶ &nbsp; Start Task
+                    </button>
+                </div>
+
+                <div class="task-item" id="taskItem1">
+                    <div class="task-header">
+                        <div class="task-number">02</div>
+                        <div class="task-details">
+                            <span class="task-name">Second Step</span>
+                            <span class="task-description">Visit page for 10 seconds</span>
+                        </div>
+                        <span class="task-state" id="state1">PENDING</span>
+                    </div>
+                    <button class="task-button" type="button" data-task="1">
+                        ▶ &nbsp; Start Task
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" class="continue-button" id="tasksContinueButton" disabled>
+                Continue
+            </button>
+
+            <div class="status" id="tasksStatus" aria-live="polite">
+                Complete both tasks to enable Continue.
+            </div>
+        </section>
+
+        <!-- BOTTOM BANNER AD -->
+        <div class="ad-bottom">
+            <script>
+                atOptions = {
+                    'key' : '3abb0cd2fc2640c9f7d4770336f7bd21',
+                    'format' : 'iframe',
+                    'height' : 250,
+                    'width' : 300,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://bauval.org/22/3abb0cd2fc2640c9f7d4770336f7bd21" onerror="adScriptBlocked = true"></script>
+        </div>
+
+        <section class="info-section">
+            <h2>Why Verification?</h2>
+            <p>
+                Verification helps protect our system from bots and abuse.
+                Complete all steps to continue safely.
+            </p>
+        </section>
+
+        <div class="footer">
+            Protected by Cloudflare Turnstile
+        </div>
+
+        <!-- NATIVE BANNER AD -->
+        <script async data-cfasync="false" src="https://bauval.org/21/5f15558bd573197238b22f6d7e68a4c6" onerror="adScriptBlocked = true"></script>
+        <div id="container-5f15558bd573197238b22f6d7e68a4c6"></div>
+
+        <div id="finalContinueSection" class="final-continue hidden">
+            <button type="button" id="finalContinueButton" class="continue-button">
+                Continue
+            </button>
+            <div id="finalContinueStatus" class="status" aria-live="polite"></div>
+        </div>
+
+        <section class="adsterra-referral">
+            <h2>🚀 Start Earning with Adsterra Today!</h2>
+            <p>
+                Looking for a way to monetize your website, blog, app,
+                or traffic? Join Adsterra and explore advertising formats
+                designed for publishers worldwide.
+            </p>
+            <ul>
+                <li>✅ Easy approval process</li>
+                <li>✅ Multiple advertising formats</li>
+                <li>✅ Payment options for eligible publishers</li>
+                <li>✅ Monetization tools for different traffic sources</li>
+                <li>✅ Options for beginners and experienced publishers</li>
+            </ul>
+            <p>
+                Whether you're a beginner or an experienced publisher,
+                Adsterra offers tools to help you monetize your traffic.
+            </p>
+            <a class="referral-button" href="https://beta.publishers.adsterra.com/referral/dy9zL5SAsN" target="_blank" rel="noopener noreferrer">
+                👉 Sign Up with Adsterra
+            </a>
+            <p class="referral-note">
+                Visit Adsterra to review its publisher requirements,
+                available payment methods, and terms.
+            </p>
+        </section>
+
+        <!-- SHRINKLY BANNER AD -->
+        <div id="readyBanner" class="hidden">
+            <img src="https://shrinkly.link/shrinkly_banner_ad.png" alt="Shrinkly — Turn Your Links Into Real Earnings" loading="eager" style="cursor: pointer;" onclick="window.open('https://shrinkly.link', '_blank', 'noopener,noreferrer')">
+        </div>
+
+        <section id="readyScreen" class="hidden">
+            <h1>Your Link is Almost Ready</h1>
+            <div id="countdownSphere" class="countdown-sphere" aria-live="polite" aria-label="10 seconds remaining">
+                10
+            </div>
+            <p id="readyMessage">
+                Please wait while we prepare your link.
+            </p>
+            <button id="getLinkButton" class="hidden" type="button">
+                Get Link
+            </button>
+        </section>
+
+        <!-- ANTI-ADBLOCK MODAL -->
+        <div id="adblockOverlay" class="adblock-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="adblockTitle">
+            <div class="adblock-modal">
+                <div class="adblock-icon" aria-hidden="true">!</div>
+                <h2 id="adblockTitle">AdBlock Detected</h2>
+                <p>
+                    Please disable your ad blocker or whitelist this site to continue and unlock your link.
+                </p>
+                <button type="button" class="adblock-retry" onclick="window.location.reload()">
+                    I've Disabled AdBlock — Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- SOCIAL BAR AD (RUN ONCE) -->
+        <script>
+            (function () {
+                try {
+                    if (sessionStorage.getItem("socialbar_shown")) {
+                        return;
+                    }
+                    sessionStorage.setItem("socialbar_shown", "1");
+                } catch (error) {
+                    if (window.__socialbar_loaded) {
+                        return;
+                    }
+                    window.__socialbar_loaded = true;
+                }
+                var s = document.createElement("script");
+                s.src = "https://bauval.org/14/966697fe9f90df79b9edc1ed7c51b552";
+                s.setAttribute("data-cfasync", "false");
+                s.onerror = function() {
+                    adScriptBlocked = true;
+                };
+                document.body.appendChild(s);
+            })();
+        </script>
+    </main>
+
+<script>
+    const adblockOverlay = document.getElementById("adblockOverlay");
+
+    function showAdblockWarning() {
+        adScriptBlocked = true;
+        if (adblockOverlay) {
+            adblockOverlay.classList.remove("hidden");
+        }
+        document.body.style.overflow = "hidden";
+        document.querySelectorAll(".continue-button, .task-button, #getLinkButton").forEach(function(btn) {
+            btn.disabled = true;
+        });
+    }
+
+    async function detectAdblock() {
+        // 1. Bait Element Check
+        const bait = document.createElement("div");
+        bait.className = "adsbox ad-banner pub_300x250 pub_728x90 text-ad";
+        bait.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;";
+        bait.innerHTML = "&nbsp;";
+        document.body.appendChild(bait);
+
+        await new Promise(function(resolve) {
+            setTimeout(resolve, 150);
+        });
+
+        const baitStyle = window.getComputedStyle(bait);
+        const isBaitBlocked =
+            bait.offsetHeight === 0 ||
+            bait.offsetParent === null ||
+            baitStyle.display === "none" ||
+            baitStyle.visibility === "hidden";
+        bait.remove();
+
+        if (isBaitBlocked || adScriptBlocked) {
+            showAdblockWarning();
+            return;
+        }
+
+        // 2. Network / Script Check
+        try {
+            await fetch("https://bauval.org/22/7cde1ea11c968cbd604a8faee7dbe115", {
+                method: "HEAD",
+                mode: "no-cors",
+                cache: "no-store"
+            });
+        } catch (error) {
+            showAdblockWarning();
+        }
+    }
+
+    window.addEventListener("load", function() {
+        setTimeout(detectAdblock, 800);
+    });
+
+    const smartlinks = [
+        "https://asiafilm.org/4/5a880b57b08d2e1f0cecdbf480d4ef3a",
+        "https://asiafilm.org/4/0b0f68b42c47c8cf13126011d678f512",
+        "https://asiafilm.org/4/8015dba614c818ac262953f868625e33",
+        "https://asiafilm.org/4/7bec2a32bbffa79836fd6d520ead5fa7",
+        "https://asiafilm.org/4/fda4686da27586467483725ffd512b2b"
+    ];
+
+    const verificationScreen = document.getElementById("verificationScreen");
+    const tasksScreen = document.getElementById("tasksScreen");
+    const shieldIcon = document.getElementById("shieldIcon");
+    const verificationTitle = document.getElementById("verificationTitle");
+    const verificationStatus = document.getElementById("verificationStatus");
+    const verifyContinueButton = document.getElementById("verifyContinueButton");
+    const taskButtons = document.querySelectorAll(".task-button[data-task]");
+    const taskStates = [
+        document.getElementById("state0"),
+        document.getElementById("state1")
+    ];
+    const taskItems = [
+        document.getElementById("taskItem0"),
+        document.getElementById("taskItem1")
+    ];
+
+    const tasksContinueButton = document.getElementById("tasksContinueButton");
+    const tasksStatus = document.getElementById("tasksStatus");
+
+    const finalContinueSection = document.getElementById("finalContinueSection");
+    const finalContinueButton = document.getElementById("finalContinueButton");
+    const finalContinueStatus = document.getElementById("finalContinueStatus");
+
+    const readyScreen = document.getElementById("readyScreen");
+    const countdownSphere = document.getElementById("countdownSphere");
+    const readyMessage = document.getElementById("readyMessage");
+    const getLinkButton = document.getElementById("getLinkButton");
+
+    let verificationToken = null;
+    let countdownTimer = null;
+    let finalScreenStarted = false;
+
+    const completedTasks = [false, false];
+    const activeTasks = [false, false];
+
+    function onVerificationSuccess(token) {
+        if (adScriptBlocked) {
+            showAdblockWarning();
+            return;
+        }
+        verificationToken = token;
+        shieldIcon.textContent = "✓";
+        shieldIcon.classList.add("verified");
+        verificationTitle.textContent = "Verification Success";
+        verificationStatus.textContent = "Verification complete. You can continue.";
+        verifyContinueButton.disabled = false;
+    }
+
+    function onVerificationExpired() {
+        verificationToken = null;
+        shieldIcon.textContent = "ⓘ";
+        shieldIcon.classList.remove("verified");
+        verificationTitle.textContent = "Verification Required";
+        verificationStatus.textContent = "Verification expired. Please verify again.";
+        verifyContinueButton.disabled = true;
+    }
+
+    function onVerificationError() {
+        verificationToken = null;
+        shieldIcon.textContent = "ⓘ";
+        shieldIcon.classList.remove("verified");
+        verificationTitle.textContent = "Verification Required";
+        verificationStatus.textContent = "Verification failed. Please try again.";
+        verifyContinueButton.disabled = true;
+    }
+
+    verifyContinueButton.addEventListener("click", function() {
+        if (adScriptBlocked) {
+            showAdblockWarning();
+            return;
+        }
+        if (!verificationToken) {
+            verificationStatus.textContent = "Please complete verification first.";
+            return;
+        }
+        window.open(smartlinks[0], "_blank", "noopener,noreferrer");
+        verificationScreen.classList.add("hidden");
+        tasksScreen.classList.remove("hidden");
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+
+    taskButtons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            if (adScriptBlocked) {
+                showAdblockWarning();
+                return;
+            }
+            const index = Number(button.dataset.task);
+            if (completedTasks[index] || activeTasks[index]) {
+                return;
+            }
+            window.open(smartlinks[index + 1], "_blank", "noopener,noreferrer");
+            activeTasks[index] = true;
+            button.disabled = true;
+            taskStates[index].textContent = "IN PROGRESS";
+            taskStates[index].classList.add("in-progress");
+            let remaining = 10;
+            const timer = setInterval(function() {
+                remaining--;
+                if (remaining > 0) {
+                    button.textContent = "Please Wait " + remaining + " Seconds...";
+                    return;
+                }
+                clearInterval(timer);
+                activeTasks[index] = false;
+                completedTasks[index] = true;
+                button.textContent = "✓ Task Completed";
+                button.classList.add("completed");
+                taskStates[index].textContent = "DONE";
+                taskStates[index].classList.remove("in-progress");
+                taskStates[index].classList.add("completed");
+                taskItems[index].classList.add("completed-task");
+                const totalCompleted = completedTasks.filter(Boolean).length;
+                tasksStatus.textContent = totalCompleted + " of 2 tasks completed.";
+                if (totalCompleted === 2) {
+                    tasksContinueButton.disabled = false;
+                    tasksStatus.textContent = "Both tasks completed. You can continue.";
+                }
+            }, 1000);
+        });
+    });
+
+    tasksContinueButton.addEventListener("click", function() {
+        if (adScriptBlocked) {
+            showAdblockWarning();
+            return;
+        }
+        if (!completedTasks.every(Boolean)) {
+            return;
+        }
+        finalContinueSection.classList.remove("hidden");
+        tasksStatus.textContent = "Both tasks completed. Scroll down and click the final Continue button.";
+        setTimeout(function() {
+            finalContinueSection.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }, 150);
+    });
+
+    let destination = null;
+    let fetchlink_success = false;
+    finalContinueButton.addEventListener("click", async function() {
+        if (adScriptBlocked) {
+            showAdblockWarning();
+            return;
+        }
+        if (finalScreenStarted || !completedTasks.every(Boolean)) {
+            return;
+        }
+        window.open(smartlinks[3], "_blank", "noopener,noreferrer");
+        finalScreenStarted = true;
+        document.body.classList.add("ready-mode");
+        readyScreen.classList.remove("hidden");
+        setTimeout(function() {
+            document.getElementById("readyBanner").classList.remove("hidden");
+        }, 1000);
+        let remaining = 10;
+        let countdownFinished = false;
+        countdownSphere.textContent = remaining;
+        countdownSphere.classList.remove("finished");
+        countdownSphere.setAttribute("aria-label", remaining + " seconds remaining");
+        readyMessage.textContent = "Please wait while we prepare your link.";
+        getLinkButton.classList.add("hidden");
+        function updateReadyScreen() {
+            if (!countdownFinished || !fetchlink_success) {
+                return;
+            }
+            countdownSphere.textContent = "✓";
+            countdownSphere.classList.add("finished");
+            countdownSphere.setAttribute("aria-label", "Your link is ready");
+            readyMessage.textContent = "Your link is ready.";
+            getLinkButton.classList.remove("hidden");
+        }
+        countdownTimer = setInterval(function() {
+            remaining--;
+            if (remaining > 0) {
+                countdownSphere.textContent = remaining;
+                countdownSphere.setAttribute("aria-label", remaining + " seconds remaining");
+                return;
+            }
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            countdownFinished = true;
+            countdownSphere.textContent = "0";
+            countdownSphere.setAttribute("aria-label", "Countdown finished");
+            enablePopunder();
+            updateReadyScreen();
+        }, 1000);
+        // Get Fingerprint ID
+        let visitorId = "Unknown";
+        try {
+            const FingerprintJS = await import("https://openfpcdn.io/fingerprintjs/v5");
+            const fp = await FingerprintJS.load();
+            const res = await fp.get();
+            visitorId = res.visitorId;
+        } catch (error) {
+            console.error("Fingerprint error:", error);
+        }
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const linkId = params.get("Id");
+            const response = await fetch("https://shrinkly-api.shrinkly352.workers.dev/getlink", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    visitor: {
+                        visitorId: visitorId,
+                        timestamp: localStorage.getItem("viewed") || null
+                    },
+                    linkId: linkId,
+                    turnstileToken: verificationToken
+                })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "Failed to retrieve your link.");
+            }
+            destination = result.destination;
+            localStorage.setItem("viewed", result.visitor.timestamp);
+            fetchlink_success = true;
+            updateReadyScreen();
+        } catch (error) {
+            console.error("Get link error:", error);
+            readyMessage.textContent = error.message || "Failed to retrieve your link. Please try again.";
+        }
+    });
+
+    getLinkButton.addEventListener("click", function() {
+        if (adScriptBlocked) {
+            showAdblockWarning();
+            return;
+        }
+        window.open(smartlinks[4], "_blank", "noopener,noreferrer");
+        if (destination) {
+            window.location.href = destination;
+        }
+    });
+</script>
+</body>
+</html>
